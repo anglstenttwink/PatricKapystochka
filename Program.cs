@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Collections.Generic; // Добавили для работы со списками List
+using System.Collections.Generic;
 using System.Threading;
 
 class Program
@@ -8,30 +8,34 @@ class Program
     {
         Console.Title = "Змейка";
         Console.CursorVisible = false;
-        Console.SetWindowSize(80, 25);
-        Console.SetBufferSize(80, 25);
 
-        // === ИЗМЕНЕНИЯ ЗДЕСЬ ===
-        // Теперь змейка - это список координат
-        // В C# есть специальный тип для хранения двух чисел - кортеж (int, int)
+        if (OperatingSystem.IsWindows())
+        {
+            Console.SetWindowSize(80, 25);
+            Console.SetBufferSize(80, 25);
+        }
+
+        // Создаем генератор случайных чисел
+        Random random = new Random();
+
+        // Змейка
         List<(int X, int Y)> snake = new List<(int, int)>();
-        
-        // Добавляем голову (первый элемент списка)
-        // Индекс 0 - это голова
         snake.Add((40, 12));
-        
-        // Добавим немного хвоста для начала, чтобы было видно
-        // Хвост будет из двух сегментов за головой
-        snake.Add((39, 12)); // Слева от головы
-        snake.Add((38, 12)); // Еще левее
-        // ======================
+        snake.Add((39, 12));
+        snake.Add((38, 12));
+
+        // === НОВОЕ: ЕДА ===
+        int foodX;
+        int foodY;
+        GenerateFood(random, snake, out foodX, out foodY);
+        // ==================
 
         int directionX = 1;
         int directionY = 0;
 
         while (true)
         {
-            // Управление (без изменений)
+            // Управление
             if (Console.KeyAvailable)
             {
                 ConsoleKeyInfo key = Console.ReadKey(true);
@@ -44,27 +48,28 @@ class Program
                 }
             }
 
-            // === ИЗМЕНЕНИЯ В ЛОГИКЕ ===
-            // Получаем текущую голову (первый элемент списка)
+            // Логика движения
             var head = snake[0];
-            
-            // Вычисляем, где будет новая голова
             int newHeadX = head.X + directionX;
             int newHeadY = head.Y + directionY;
-            
-            // Вставляем новую голову в начало списка
-            // Insert(0, ...) - вставить на позицию 0 (в самое начало)
             snake.Insert(0, (newHeadX, newHeadY));
-            
-            // Удаляем последний элемент хвоста
-            // snake.Count - это длина списка
-            // snake.Count - 1 - это индекс последнего элемента
-            snake.RemoveAt(snake.Count - 1);
-            // =========================
+
+            // === ИЗМЕНЕНИЕ: проверяем, съели ли мы еду ===
+            if (newHeadX == foodX && newHeadY == foodY)
+            {
+                // Мы съели еду! НЕ удаляем хвост (змейка растет)
+                GenerateFood(random, snake, out foodX, out foodY);
+            }
+            else
+            {
+                // Еду не съели - удаляем хвост (змейка движется как обычно)
+                snake.RemoveAt(snake.Count - 1);
+            }
+            // =============================================
 
             Console.Clear();
 
-            // Рисуем границы (код тот же)
+            // Рисуем границы
             for (int i = 0; i < Console.WindowWidth; i++)
             {
                 Console.SetCursorPosition(i, 0);
@@ -80,17 +85,41 @@ class Program
                 Console.Write('#');
             }
 
-            // === ИЗМЕНЕНИЯ В ОТРИСОВКЕ ===
-            // Рисуем всю змейку в цикле
-            // Переменная segment будет по очереди принимать значения всех элементов списка
+            // Рисуем змейку
             foreach (var segment in snake)
             {
                 Console.SetCursorPosition(segment.X, segment.Y);
-                Console.Write('O'); // Каждый сегмент рисуем как O
+                Console.Write('O');
             }
-            // ===========================
+
+            // === НОВОЕ: Рисуем еду ===
+            Console.SetCursorPosition(foodX, foodY);
+            Console.Write('@');
+            // ========================
 
             Thread.Sleep(100);
         }
+    }
+
+    // === ИСПРАВЛЕННЫЙ МЕТОД для генерации еды ===
+    static void GenerateFood(Random random, List<(int X, int Y)> snake, out int foodX, out int foodY)
+    {
+        bool isOnSnake; // Объявляем переменную до цикла
+
+        do
+        {
+            foodX = random.Next(1, Console.WindowWidth - 1);
+            foodY = random.Next(1, Console.WindowHeight - 1);
+            isOnSnake = false; // Сбрасываем флаг
+        
+            foreach (var segment in snake)
+            {
+                if (segment.X == foodX && segment.Y == foodY)
+                {
+                    isOnSnake = true;
+                    break;
+                }
+            }
+        } while (isOnSnake); // Теперь переменная видна в условии
     }
 }
