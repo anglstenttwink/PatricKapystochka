@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ShakeGame")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+94fe8674b449449ed0053be0a75960417c6252ce")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c84db6aeb179d567c4c358e0fa6a9930cdd6a057")]
 [assembly: System.Reflection.AssemblyProductAttribute("ShakeGame")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ShakeGame")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
